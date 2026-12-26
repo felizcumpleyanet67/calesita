@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La calesita de Yanet</title>
+<meta name="claude:search" content="Tarjeta de cumpleaños animada con una calesita de papel y cinco ponis originales. Tiene una carta que se escribe a mano, cuenta regresiva al próximo cumpleaños, un video, una torta con velas para soplar, un saludo distinto cada día, un taller para armar un poni y un creador de tarjetas. Ilustración de papel recortado, cinco paletas de colores. Página de regalo, countdown, birthday card.">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1440">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&family=Chango&family=Gochi+Hand&family=Sansita+Swashed:wght@700;800;900&display=swap">
+<style>
+/* Papel recortado en capas. Cada paleta va del borde (c0, oscuro) al centro (c5, claro).
+   app.js pone los valores según la paleta elegida y calcula el texto que mejor contrasta. */
+:root{color-scheme:light;
+  --c0:#0f1440;--c1:#1c2566;--c2:#2f3d8f;--c3:#4c5cb5;--c4:#7f8bd6;--c5:#ffe6a3;
+  --t0:#fdf4dc;--t1:#fdf4dc;--t2:#fdf4dc;--t3:#fdf4dc;--t4:#141a4d;--t5:#141a4d;
+  --papel:#fdf4dc;--tinta:#141a4d;--oro:#ffcb57;--acento:#ef6a7d;--lomo:#4b5bb6;
+  --titulo:"Sansita Swashed",Georgia,serif;--letra:"Chango","Sansita Swashed",Georgia,serif;--texto:"Asap",system-ui,sans-serif;--mano:"Gochi Hand","Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--c0);color:var(--t5);font:17px/1.5 var(--texto);overflow-x:clip;padding-bottom:84px}
+h1,h2{font-family:var(--titulo);font-weight:800;line-height:1.06;margin:0;text-wrap:balance}
+h2{font-size:clamp(33px,5.4vw,50px)}
+h2+p{margin-top:10px}
+p{margin:0;max-width:60ch;text-wrap:pretty}
+canvas,img,video{display:block;max-width:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--oro);outline-offset:3px;border-radius:12px}
+.solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:11px 24px;border:0;border-radius:15px;background:var(--oro);color:#3b1230;font-weight:700;font-size:17px;box-shadow:0 4px 0 rgba(40,8,40,.32),inset 0 2px 0 rgba(255,255,255,.5);transition:transform .12s,box-shadow .12s;touch-action:manipulation}
+.boton:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(40,8,40,.32),inset 0 2px 0 rgba(255,255,255,.5)}
+.boton.claro{background:var(--papel)}
+.boton svg{width:20px;height:20px;fill:currentColor}
+.hoja{position:relative;padding:72px max(20px,6vw) 84px;scroll-margin-top:-8px}
+.hoja>.dentro{max-width:1080px;margin:0 auto}
+/* borde ondulado: cada sección es una hoja apoyada sobre la anterior */
+.onda{position:absolute;left:0;right:0;bottom:calc(100% - 2px);width:100%;height:46px;fill:var(--fondo);filter:drop-shadow(0 -7px 6px rgba(40,8,45,.24));pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:none;mix-blend-mode:normal}
+</style>
+</head>
+<body>
+
+<!-- ============ tapa: la tarjeta cerrada ============ -->
+<style>
+#tapa{position:fixed;inset:0;z-index:50;perspective:1500px;overflow:hidden}
+#tapa canvas{position:absolute;top:0;height:100%;width:50%;transition:transform 1.25s cubic-bezier(.55,.02,.3,1),filter 1.25s;backface-visibility:hidden}
+#tapa .izq{left:0;transform-origin:0 50%}#tapa .der{right:0;transform-origin:100% 50%}
+#tapa.abierta .izq{transform:rotateY(-112deg)}#tapa.abierta .der{transform:rotateY(112deg)}
+#tapa.abierta canvas{filter:brightness(.72)}
+#tapa button{position:absolute;left:50%;top:61.5%;transform:translate(-50%,-50%);transition:opacity .25s,transform .25s;min-width:190px;font-size:19px;min-height:58px}
+#tapa.abierta button{opacity:0;transform:translate(-50%,-50%) scale(1.3)}
+</style>
+<div id="tapa" role="dialog" aria-label="Tarjeta para Yanet">
+  <canvas class="izq"></canvas><canvas class="der"></canvas>
+  <button class="boton" id="abrir">Abrir</button>
+</div>
+<noscript><style>#tapa{display:none}</style></noscript>
+
+<!-- ============ la carta: se escribe sola a mano ============ -->
+<style>
+#lectura{position:fixed;inset:0;z-index:45;display:grid;align-content:center;justify-items:center;gap:24px;padding:20px 16px;overflow-y:auto;background:radial-gradient(circle at 50% 42%,var(--c3),var(--c1) 78%);transition:opacity .5s,transform .6s cubic-bezier(.5,0,.8,.4)}
+#lectura.chau{opacity:0;transform:translateY(-60px) rotate(-2deg);pointer-events:none}
+#lectura .boton{opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s;pointer-events:none}
+#lectura.lista .boton{opacity:1;transform:none;pointer-events:auto}
+.papelito{position:relative;width:min(100%,540px);padding:54px 20px 33px 60px;border-radius:5px 11px 7px 5px;color:#2a2f86;font:400 25px/36px var(--mano);transform:rotate(-1.1deg);box-shadow:0 14px 34px rgba(15,3,30,.45);background:#fffdf5 repeating-linear-gradient(transparent 0 35px,rgba(84,128,214,.3) 35px 36px) 0 18px}
+.papelito::before{content:"";position:absolute;left:47px;top:0;bottom:0;width:2px;background:rgba(232,84,106,.6)}
+.papelito::after{content:"";position:absolute;left:12px;top:0;bottom:0;width:22px;background:radial-gradient(circle,rgba(38,10,58,.78) 8px,transparent 8.8px) 0 0/22px 33.34%}
+.papelito p{margin:0 0 36px;max-width:none;text-wrap:wrap}.papelito p:last-of-type{margin:0}
+.papelito i{font-style:normal;opacity:0}.papelito i.ya{opacity:1}.papelito .pal{display:inline-block;white-space:nowrap}
+#lapiz{position:absolute;left:0;top:0;width:58px;height:58px;margin:-47px 0 0 1px;pointer-events:none;transition:opacity .3s;filter:drop-shadow(2px 5px 3px rgba(30,5,40,.3))}
+@media(min-width:700px){.papelito{font-size:31px;line-height:44px;padding:66px 38px 41px 74px;background:#fffdf5 repeating-linear-gradient(transparent 0 43px,rgba(84,128,214,.3) 43px 44px) 0 22px}.papelito::before{left:58px}.papelito::after{left:18px}.papelito p{margin-bottom:44px}}
+</style>
+<div id="lectura"><article class="papelito" id="papelito" aria-label="Carta para Yanet">
+<p>Hola Yanet, te conozco hace poco pero me caíste tan bien y te considero una chica tan fuerte.</p>
+<p>Me tomé el tiempo de hacerte este detalle, que voy a ser el primero en regalarte algo así.</p>
+<p>Mejor que una carta, ah&nbsp;ah ✍️✍️✍️✍️✍️</p>
+<svg id="lapiz" viewBox="0 0 60 60" aria-hidden="true"><path d="M3 57 9 42 41 10l9 9L18 51z" fill="#ffc34d"/><path d="M13.500 46.500 45.500 14.500 50 19 18 51z" fill="#e8963a"/><path d="M41 10l5-5a4 4 0 0 1 5.600 0l3.400 3.400a4 4 0 0 1 0 5.600l-5 5z" fill="#f2708f"/><path d="M3 57 9 42l9 9z" fill="#f7dfb8"/><path d="M3 57l2.600-6.500 3.900 3.900z" fill="#2a2f86"/></svg>
+</article><button class="boton" id="regalo">Ver mi regalo</button></div>
+<noscript><style>#lectura{position:static}</style></noscript>
+
+<!-- ============ inicio: calesita y reloj ============ -->
+<style>
+#inicio{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow:clip;background:var(--c5);isolation:isolate}
+#capas{position:absolute;inset:0;overflow:clip}
+#inicio .capa{position:absolute;left:-5%;top:-4%;width:110%;height:108%;max-width:none;pointer-events:none;will-change:transform}
+#inicio .barra{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 0;color:var(--t0)}
+#saludo{font:800 21px/1.1 var(--titulo);text-shadow:0 2px 8px rgba(30,5,40,.45)}
+.barra .redondo{width:46px;height:46px;border-radius:50%;border:0;background:var(--c0);color:var(--t0);display:grid;place-items:center;box-shadow:0 3px 8px rgba(30,5,40,.35)}
+.redondo svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.escena{position:relative;flex:1 1 auto;min-height:clamp(320px,46vh,520px);z-index:4}
+#calesita{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#calesita:active{cursor:grabbing}
+#globo{position:absolute;z-index:7;max-width:215px;padding:10px 14px;border-radius:16px;background:#fffaf0;color:#3b1230;font-weight:600;font-size:15px;line-height:1.3;box-shadow:0 5px 14px rgba(40,8,45,.3);transform:translate(-50%,-100%);opacity:0;transition:opacity .2s;pointer-events:none}
+#globo.ver{opacity:1}#globo::after{content:"";position:absolute;left:50%;bottom:-8px;width:18px;height:18px;margin-left:-9px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.frente{--fondo:var(--c0);position:relative;z-index:5;background:var(--c0);color:var(--t0);padding:10px 20px 104px;text-align:center}
+.frente h1{font-size:clamp(29px,7.6vw,42px)}
+.frente .dato{margin:9px auto 0;font-size:17px}
+#reloj{display:grid;grid-template-columns:1.32fr 1fr 1fr 1fr;gap:9px;max-width:400px;margin:18px auto 0;padding:0;list-style:none}
+#reloj li{position:relative;text-align:center;border-radius:12px;background:#fffaf0;color:#33204a;box-shadow:0 5px 0 rgba(0,0,0,.22);overflow:hidden}
+#reloj small{display:block;background:var(--acento);color:#3b0d25;font-weight:700;font-size:13.5px;line-height:26px}
+#reloj b{display:block;position:relative;height:62px;font:400 30px/62px var(--letra)}
+#reloj b span{position:absolute;inset:0}
+#reloj .cae{animation:cae .55s cubic-bezier(.5,.05,.9,.6) forwards;background:#fffaf0;transform-origin:6% 0;z-index:2}
+@keyframes cae{30%{transform:rotate(9deg)}to{transform:rotate(30deg) translate(-12px,95px);opacity:.2}}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+#vista{position:absolute;z-index:8;left:50%;top:66px;transform:translateX(-50%);background:#fffaf0;color:#3b1230;border-radius:10px;padding:6px 13px;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 3px 8px rgba(30,5,40,.3)}
+@media(min-width:900px){
+  .frente{z-index:6}
+  #inicio{display:grid;grid-template-columns:minmax(400px,41%) 1fr;grid-template-rows:auto 1fr;min-height:min(100vh,860px)}
+  #inicio .barra{grid-column:1/-1;grid-row:1;padding:22px 34px 0 46px}
+  #saludo{font-size:27px}
+  .escena{grid-column:2;grid-row:2;min-height:620px}
+  .frente{grid-column:1;grid-row:2;background:none;align-self:center;text-align:left;padding:20px 0 70px 46px}
+  .frente .onda{display:none}
+  .frente h1{font-size:clamp(40px,4.3vw,60px);text-shadow:0 3px 14px rgba(30,5,40,.35)}
+  .frente .dato{margin-left:0;font-size:20px}
+  #reloj{margin-left:0;max-width:430px}#reloj b{height:78px;line-height:78px;font-size:41px}
+  .acciones{justify-content:flex-start}
+}
+</style>
+<main>
+<section id="inicio" aria-label="Próximo cumpleaños">
+  <div id="capas" aria-hidden="true"></div>
+  <div class="barra">
+    <p id="saludo">Hola, Yanet</p>
+    <button class="redondo" id="sonido" aria-pressed="true" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  </div>
+  <p id="vista" hidden></p>
+  <div class="escena">
+    <canvas id="calesita" role="img" aria-label="Una calesita de papel con cinco ponis: Yapa, Alfajor, Nube, Estela y Trino. Sus iniciales forman YANET."></canvas>
+    <div id="globo" role="status"></div>
+  </div>
+  <div class="frente">
+    <svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C170 8 330 20 540 46s330 40 520 8 270-52 380-14v52H0z"/></svg>
+    <h1 id="titular">Tu próximo cumpleaños será el 27 de diciembre</h1>
+    <p class="dato" id="dato"></p>
+    <ul id="reloj" aria-label="Cuenta regresiva"><li><small>días</small><b id="r0"><span>00</span></b></li><li><small>horas</small><b id="r1"><span>00</span></b></li><li><small>min</small><b id="r2"><span>00</span></b></li><li><small>seg</small><b id="r3"><span>00</span></b></li></ul>
+    <div class="acciones"><button class="boton" id="girar">Dar una vuelta</button><a class="boton claro" id="irvideo" href="#video" style="text-decoration:none">Ver el video</a></div>
+  </div>
+</section>
+
+<!-- ============ la carta, para volver a leerla ============ -->
+<style>#lacarta{--fondo:var(--c3);background:var(--c3);padding-top:44px;padding-bottom:92px}#lacarta .dentro{display:grid;justify-items:center}</style>
+<section class="hoja" id="lacarta" aria-label="La carta"><svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46c190 34 360 28 560 2s350-36 540-4 230 30 340 6v42H0z"/></svg><div class="dentro" id="guardada"></div></section>
+
+<!-- ============ video ============ -->
+<style>
+#video{--fondo:var(--c1);background:var(--c1);color:var(--t1)}
+#video .dentro{display:grid;justify-items:center;gap:20px;text-align:center}
+.marco{position:relative;width:min(100%,360px);border-radius:24px;overflow:hidden;background:var(--c0);box-shadow:0 0 0 9px var(--papel),0 16px 30px rgba(20,2,30,.45)}
+.marco video{width:100%;aspect-ratio:9/16;object-fit:cover}
+.marco button{position:absolute;inset:0;width:100%;border:0;background:none;display:grid;place-items:center}
+.marco button span{width:92px;height:92px;border-radius:50%;background:var(--oro);display:grid;place-items:center;box-shadow:0 6px 0 rgba(40,8,40,.35),0 0 0 8px rgba(255,250,240,.85)}
+.marco button svg{width:40px;height:40px;fill:#3b1230;margin-left:6px}
+@media(min-width:700px){.marco{width:min(100%,900px)}.marco video{aspect-ratio:16/9}}
+</style>
+<section class="hoja" id="video"><svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34c200-26 340 6 520 24s360 8 520-14 270-30 400 6v42H0z"/></svg>
+  <div class="dentro"><h2>Mirá el video</h2><div class="marco"><video id="peli" playsinline preload="none"></video><button id="play" aria-label="Ver el video"><span><svg viewBox="0 0 24 24"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg></span></button></div></div>
+</section>
+
+<!-- ============ torta ============ -->
+<style>
+#torta{--fondo:var(--c0);background:var(--c0);color:var(--t0);text-align:center;padding-inline:0}
+#torta .dentro{display:grid;justify-items:center;gap:12px;max-width:none}
+#torta p,#torta h2{padding-inline:22px}
+#pastel{width:100%;height:clamp(390px,96vw,560px);max-height:max(390px,56vh);margin-top:4px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#soplar{min-width:270px;min-height:60px;font-size:18px;-webkit-user-select:none;user-select:none;touch-action:none;position:relative;overflow:hidden}
+#soplar i{position:absolute;inset:0;background:rgba(255,255,255,.6);transform-origin:0 50%;transform:scaleX(0)}#soplar span{position:relative}
+#deseo{width:min(100% - 40px,480px);background:#fffaf0;color:#3b1230;border-radius:20px;padding:22px;text-align:left;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+#deseo h3{margin:0 0 6px;font:800 25px/1.1 var(--titulo)}
+#deseo textarea,.campo input,.campo textarea{width:100%;border:2px solid #c9a98f;border-radius:12px;background:#fff;padding:11px 13px;font-size:17px;color:#3b1230;resize:vertical}
+#deseo textarea{margin:12px 0}#deseo p{padding:0}#deseo .nota{font-size:14.5px;margin-top:12px}
+#deseo blockquote{margin:10px 0 0;padding:14px 16px;border-radius:12px;background:#ffe9c9;font:700 21px/1.3 var(--titulo);overflow-wrap:anywhere}
+</style>
+<section class="hoja" id="torta"><svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 56c180-44 380-40 560-12s360 36 540 6 240-34 340-8v50H0z"/></svg>
+  <div class="dentro"><h2 id="torta-titulo">Las velas</h2><p id="torta-texto"></p><canvas id="pastel" role="img" aria-label="La torta con velas, rodeada por la pandilla"></canvas>
+  <button class="boton" id="soplar"><i></i><span>Mantené apretado para soplar</span></button><div id="deseo" hidden></div></div>
+</section>
+
+<!-- ============ saludo de hoy ============ -->
+<style>
+#hoy{--fondo:var(--c4);background:var(--c4);color:var(--t4)}
+#hoy .dentro{display:grid;gap:4px 40px;justify-items:center}
+#hoy canvas{width:min(330px,82vw);height:270px;margin-bottom:-12px}
+.carta{position:relative;background:#fffaf0;color:#3b1230;border-radius:20px;padding:26px 26px 24px;max-width:520px;box-shadow:0 8px 0 rgba(40,8,45,.16)}
+.carta::before{content:"";position:absolute;top:-11px;left:50%;width:26px;height:26px;margin-left:-13px;background:inherit;transform:rotate(45deg);border-radius:4px}
+#frase{font:700 clamp(23px,5.6vw,30px)/1.24 var(--titulo)}
+#firma{margin-top:12px;font-weight:600}
+#hoy .boton{margin-top:22px}
+@media(min-width:820px){#hoy .dentro{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;justify-items:start}#hoy h2{grid-column:2}#hoy canvas{grid-column:1;grid-row:1/4;width:100%;height:400px;margin:0}.carta{grid-column:2;margin-top:18px}.carta::before{left:-11px;top:50%;margin:-13px 0 0}#hoy .boton{grid-column:2}}
+</style>
+<section class="hoja" id="hoy"><svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52c140-30 300-44 500-18s320 44 520 18 300-40 420 2v38H0z"/></svg>
+  <div class="dentro"><h2>El saludo de hoy</h2><canvas id="saluda" role="img" aria-label="Un poni de la pandilla saludando"></canvas><div class="carta"><p id="frase"></p><p id="firma"></p></div><button class="boton" id="otro">Que salude otro</button></div>
+</section>
+
+<!-- ============ camino a la torta ============ -->
+<style>
+#camino{--fondo:var(--c5);background:var(--c5);color:var(--t5);padding-top:50px;padding-bottom:0}
+#camino canvas{width:100vw;max-width:none;margin:6px calc(50% - 50vw) 0;height:clamp(230px,30vw,330px)}
+#camino p{font-size:18px;margin-top:10px}
+</style>
+<section class="hoja" id="camino"><svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c220 40 380 38 610 8s350-46 520-14 220 40 310 16v42H0z"/></svg>
+  <div class="dentro"><h2>Lo que falta</h2><p id="camino-texto"></p><canvas id="pista" role="img" aria-label="Yapa avanza por un camino con los doce meses hasta la torta"></canvas></div>
+</section>
+
+<!-- ============ taller ============ -->
+<style>
+#taller{--fondo:var(--c5);background:var(--c5);color:var(--t5)}
+.mesa{display:grid;gap:22px 44px;margin-top:20px}
+#modelo{width:100%;height:330px;border-radius:24px}
+.campo{border:0;margin:0 0 18px;padding:0}.campo legend,.campo>label{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.fichas{display:flex;flex-wrap:wrap;gap:9px}
+.fichas input{position:absolute;opacity:0;width:1px;height:1px}
+.fichas label{display:grid;place-items:center;min-height:44px;cursor:pointer;border-radius:12px;background:#fffaf0;color:#3b1230;padding:0 15px;font-weight:600;box-shadow:0 3px 0 rgba(40,8,45,.18)}
+.fichas .color{width:44px;padding:0;border-radius:50%;background:var(--v)}
+.fichas input:checked+label{box-shadow:0 0 0 3px #fffaf0,0 0 0 6px var(--c0)}
+.fichas input:focus-visible+label{outline:3px solid var(--c0);outline-offset:7px}
+@media(min-width:820px){.mesa{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}#modelo{height:480px;position:sticky;top:20px}}
+</style>
+<section class="hoja" id="taller"><svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44c160 30 330 34 540 4s360-40 540-8 260 34 360 8v44H0z"/></svg>
+  <div class="dentro"><h2>Hacé tu poni</h2><p>Cuando te guste, subilo a la calesita.</p>
+  <div class="mesa"><canvas id="modelo" role="img" aria-label="Vista de tu poni"></canvas><form id="piezas" onsubmit="return false">
+    <div class="campo"><label for="p-nombre">Nombre</label><input id="p-nombre" maxlength="12" autocomplete="off" spellcheck="false"></div>
+    <fieldset class="campo"><legend>Color del cuerpo</legend><div class="fichas" id="f-cuerpo"></div></fieldset>
+    <fieldset class="campo"><legend>Color de la crin</legend><div class="fichas" id="f-crin"></div></fieldset>
+    <fieldset class="campo"><legend>Peinado</legend><div class="fichas" id="f-peinado"></div></fieldset>
+    <fieldset class="campo"><legend>Accesorio</legend><div class="fichas" id="f-accesorio"></div></fieldset>
+    <div class="acciones" style="justify-content:flex-start"><button type="button" class="boton" id="subir">Subirlo a la calesita</button><button type="button" class="boton claro" id="azar">Mezclar</button></div>
+  </form></div></div>
+</section>
+
+<!-- ============ tarjetas ============ -->
+<style>
+#tarjetas{--fondo:var(--c3);background:var(--c3);color:var(--t3)}
+#carta{width:min(100%,370px);aspect-ratio:4/5;border-radius:18px;box-shadow:0 0 0 8px #fffaf0,0 14px 26px rgba(20,2,30,.35);justify-self:center;margin:10px auto}
+dialog{border:0;border-radius:22px;background:#fffaf0;color:#3b1230;padding:20px;max-width:min(94vw,430px);text-align:center;box-shadow:0 20px 60px rgba(10,0,20,.6)}
+dialog::backdrop{background:rgba(15,5,30,.72)}dialog img{border-radius:12px;margin:0 auto 14px;max-height:62vh}dialog p{margin:0 auto 14px}
+</style>
+<section class="hoja" id="tarjetas"><svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50c190-36 360-30 560-6s340 36 520 8 250-36 360-4v44H0z"/></svg>
+  <div class="dentro"><h2>Mandá una tarjeta</h2><p>Elegí un poni, escribí algo y guardá la imagen.</p>
+  <div class="mesa"><canvas id="carta" width="1080" height="1350" role="img" aria-label="Vista de la tarjeta"></canvas><form onsubmit="return false">
+    <fieldset class="campo"><legend>Quién la lleva</legend><div class="fichas" id="f-lleva"></div></fieldset>
+    <div class="campo"><label for="t-texto">Mensaje</label><textarea id="t-texto" rows="3" maxlength="90"></textarea></div>
+    <div class="campo"><div class="fichas" id="ideas"></div></div>
+    <div class="campo"><label for="t-firma">Firma</label><input id="t-firma" maxlength="24" autocomplete="off"></div>
+    <button type="button" class="boton" id="preparar">Preparar la imagen</button>
+  </form></div></div>
+  <dialog id="lista" aria-label="Tu tarjeta"><img id="lista-img" alt="Tarjeta lista para guardar"><p>Mantené apretada la imagen para guardarla o compartirla.</p><div class="acciones" style="margin:0"><button class="boton" id="bajar" hidden>Descargar</button><button class="boton claro" id="cerrar">Cerrar</button></div></dialog>
+</section>
+
+<!-- ============ paletas ============ -->
+<style>
+#paletas{--fondo:var(--c1);background:var(--c1);color:var(--t1);padding-bottom:64px}
+#rollos{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:14px;margin-top:24px}
+#rollos button{border:0;border-radius:20px;background:var(--papel);color:var(--tinta);padding:16px 10px 14px;display:grid;justify-items:center;gap:3px;box-shadow:0 5px 0 rgba(0,0,0,.24);touch-action:manipulation}
+#rollos canvas{width:96px;height:96px}#rollos b{font:800 21px/1.1 var(--titulo)}#rollos small{font-size:14px}
+#rollos button[aria-pressed=true]{box-shadow:0 0 0 4px var(--oro),0 9px 0 rgba(0,0,0,.24)}
+footer{max-width:1080px;margin:44px auto 0;font-size:15px}
+</style>
+<section class="hoja" id="paletas"><svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c210 34 370 30 560 6s350-34 530-4 240 32 350 6v44H0z"/></svg>
+  <div class="dentro"><h2>Cambiá los colores</h2><p id="paleta-texto"></p><div id="rollos"></div></div>
+  <footer>Yapa, Alfajor, Nube, Estela y Trino. Hecho para Yanet, diciembre de 2026.</footer>
+</section>
+</main>
+
+<!-- ============ barra de abajo ============ -->
+<style>
+#dock{position:fixed;z-index:30;left:50%;bottom:max(10px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:22px;background:#fffaf0;box-shadow:0 8px 24px rgba(20,2,30,.42)}
+#dock a{display:grid;justify-items:center;align-content:center;gap:2px;width:min(66px,18.6vw);height:56px;border-radius:16px;color:#4a2a45;text-decoration:none;font-size:13px;font-weight:600;line-height:1}
+#dock svg{width:26px;height:26px}#dock a[aria-current]{background:var(--c1);color:var(--t1)}
+</style>
+<nav id="dock" aria-label="Secciones">
+  <a href="#inicio"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.700" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="10.500"/><path d="M13 7v6.500l4.300 2.600"/></svg>Reloj</a>
+  <a href="#video"><svg viewBox="0 0 26 26" fill="currentColor"><path fill-rule="evenodd" d="M5 3.500h16A3.500 3.500 0 0 1 24.500 7v12a3.500 3.500 0 0 1-3.500 3.500H5A3.500 3.500 0 0 1 1.500 19V7A3.500 3.500 0 0 1 5 3.500zM10.500 8.200v9.600l7.800-4.800z"/></svg>Video</a>
+  <a href="#torta"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M13 1c1.600 1.800 2 2.800 2 3.700a2 2 0 0 1-4 0C11 3.800 11.400 2.800 13 1zM12 7.500h2V12h-2zM4 12.500h18a2.500 2.500 0 0 1 2.500 2.500v1.500c-2 0-2 1.700-4 1.700s-2-1.700-3.750-1.700S14.800 18.200 13 18.200s-2-1.700-3.750-1.700-2 1.700-3.750 1.700-2-1.700-4-1.700V15A2.500 2.500 0 0 1 4 12.500zM1.500 19.700c2 .2 2.300 1.300 4 1.300s2.100-1.300 3.750-1.300S11.300 21 13 21s2.100-1.300 3.750-1.300S18.800 21 20.500 21s2-1.100 4-1.300V25h-23z"/></svg>Torta</a>
+  <a href="#hoy"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M5 3h16a3.5 3.5 0 0 1 3.500 3.500v9A3.500 3.500 0 0 1 21 19h-7l-5.500 5V19H5a3.500 3.500 0 0 1-3.500-3.500v-9A3.500 3.500 0 0 1 5 3z"/></svg>Hoy</a>
+  <a href="#taller"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.700" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.500" cy="6.500" r="3.600"/><circle cx="6.500" cy="19.500" r="3.600"/><path d="M9.600 8.500 23 19.500M9.600 17.500 23 6.500"/></svg>Taller</a>
+</nav>
+<canvas id="papelitos" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none"></canvas>
+<script src="ponis.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
